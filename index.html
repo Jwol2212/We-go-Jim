@@ -110,6 +110,7 @@ nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width
 nav button.on{color:var(--grn)}
 .rt{border-left:5px solid var(--blu)}.chev{font-size:26px;color:var(--mut);line-height:1}
 .ord li .d{width:28px;font-weight:700}.x:disabled{opacity:.3}
+#upd{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top));z-index:10;min-height:48px;border-radius:10px;background:var(--blu);color:var(--on);font-weight:600;max-width:600px;margin:0 auto}#upd[hidden]{display:none}
 #saved{font-size:14px;font-weight:600;color:var(--grn);opacity:0;transition:opacity .3s}#saved.show{opacity:1}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);z-index:9;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
@@ -136,6 +137,7 @@ details[open]{padding-bottom:16px}
   <button data-act="tab" data-v="body"><svg viewBox="0 0 24 24"><path d="M4 8h16l-2 12H6z"/><path d="M9 12a3 3 0 0 1 6 0"/></svg>Body</button>
 </div></nav>
 <div id="toast" role="status"></div>
+<button id="upd" hidden>New version ready. Tap to update.</button>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -572,6 +574,16 @@ document.addEventListener('submit',ev=>{
     delete pend.bw;put('bw',{id:'d'+d,date:d,w});flash();$('#bww').blur();render();
   }
 });
+/* update check (only when hosted outside Claude) */
+const VER='4';
+function checkUpd(){
+  if(window.claude||location.protocol==='file:')return;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER)$('#upd').hidden=false;
+  }).catch(()=>{});
+}
+$('#upd').addEventListener('click',()=>{flushAll();location.replace(location.pathname+'?v='+Date.now())});
+checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 render();
 }
 </script>
